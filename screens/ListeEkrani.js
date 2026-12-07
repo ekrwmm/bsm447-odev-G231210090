@@ -1,18 +1,32 @@
 import { useEffect, useState } from 'react';
-import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 // Varyant d) Pop · veri uygulama açılırken bu adresten çekilir
 const API_URL = 'https://itunes.apple.com/search?limit=25&term=pop&entity=album';
 
 export default function ListeEkrani() {
   // 1. DURUM (STATE)
-  const [albums, setAlbums] = useState([]); // API'den gelen albümler
+  const [albums, setAlbums] = useState([]);       // API'den gelen albümler
+  const [loading, setLoading] = useState(true);   // yükleniyor mu?
+  const [error, setError] = useState(null);       // hata mesajı
 
   // 2. VERİYİ ÇEK
   const loadAlbums = async () => {
-    const response = await fetch(API_URL);
-    const json = await response.json();
-    setAlbums(json.results); // iTunes listeyi "results" dizisinde verir
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch(API_URL);
+      if (!response.ok) {
+        throw new Error(`Sunucu hatası: ${response.status}`);
+      }
+      const json = await response.json();
+      setAlbums(json.results); // iTunes listeyi "results" dizisinde verir
+    } catch (e) {
+      console.log(e);
+      setError('Albümler yüklenemedi. İnterneti kontrol edin.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Ekran ilk açıldığında bir kez çalışır
@@ -23,19 +37,32 @@ export default function ListeEkrani() {
   // 3. EKRAN
   return (
     <View style={styles.container}>
-      <FlatList
-        data={albums}
-        keyExtractor={(item) => String(item.collectionId)} // anahtar: collectionId
-        renderItem={({ item }) => (
-          <View style={styles.row}>
-            <Image source={{ uri: item.artworkUrl100 }} style={styles.cover} />
-            <View style={styles.rowText}>
-              <Text style={styles.name}>{item.collectionName}</Text>
-              <Text style={styles.detail}>{item.artistName}</Text>
+      {loading && <ActivityIndicator size="large" color="#db2777" style={styles.loader} />}
+
+      {error && (
+        <View style={styles.errorBox}>
+          <Text style={styles.errorText}>{error}</Text>
+          <Pressable style={styles.retry} onPress={loadAlbums}>
+            <Text style={styles.retryText}>Tekrar dene</Text>
+          </Pressable>
+        </View>
+      )}
+
+      {!loading && !error && (
+        <FlatList
+          data={albums}
+          keyExtractor={(item) => String(item.collectionId)} // anahtar: collectionId
+          renderItem={({ item }) => (
+            <View style={styles.row}>
+              <Image source={{ uri: item.artworkUrl100 }} style={styles.cover} />
+              <View style={styles.rowText}>
+                <Text style={styles.name}>{item.collectionName}</Text>
+                <Text style={styles.detail}>{item.artistName}</Text>
+              </View>
             </View>
-          </View>
-        )}
-      />
+          )}
+        />
+      )}
     </View>
   );
 }
@@ -45,6 +72,31 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f8fafc',
+  },
+  loader: {
+    marginTop: 40,
+  },
+  errorBox: {
+    margin: 16,
+    padding: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+    backgroundColor: '#fef2f2',
+  },
+  errorText: {
+    color: '#b91c1c',
+    textAlign: 'center',
+  },
+  retry: {
+    marginTop: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    backgroundColor: '#b91c1c',
+  },
+  retryText: {
+    color: '#fff',
+    fontWeight: '700',
   },
   row: {
     flexDirection: 'row',
