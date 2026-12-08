@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 // Varyant d) Pop · veri uygulama açılırken bu adresten çekilir
 const API_URL = 'https://itunes.apple.com/search?limit=25&term=pop&entity=album';
@@ -9,6 +9,7 @@ export default function ListeEkrani() {
   const [albums, setAlbums] = useState([]);       // API'den gelen albümler
   const [loading, setLoading] = useState(true);   // yükleniyor mu?
   const [error, setError] = useState(null);       // hata mesajı
+  const [search, setSearch] = useState('');       // arama kutusundaki metin
 
   // 2. VERİYİ ÇEK
   const loadAlbums = async () => {
@@ -34,9 +35,22 @@ export default function ListeEkrani() {
     loadAlbums();
   }, []);
 
-  // 3. EKRAN
+  // 3. ARAMA: büyük/küçük harfe duyarsız (ikisini de küçük harfe çeviriyoruz)
+  const aranan = search.toLowerCase();
+  const filtered = albums.filter((item) =>
+    item.collectionName.toLowerCase().includes(aranan)
+  );
+
+  // 4. EKRAN
   return (
     <View style={styles.container}>
+      <TextInput
+        style={styles.search}
+        placeholder="Albüm ara..."
+        value={search}
+        onChangeText={setSearch}
+      />
+
       {loading && <ActivityIndicator size="large" color="#db2777" style={styles.loader} />}
 
       {error && (
@@ -50,7 +64,7 @@ export default function ListeEkrani() {
 
       {!loading && !error && (
         <FlatList
-          data={albums}
+          data={filtered}
           keyExtractor={(item) => String(item.collectionId)} // anahtar: collectionId
           renderItem={({ item }) => (
             <View style={styles.row}>
@@ -67,11 +81,23 @@ export default function ListeEkrani() {
   );
 }
 
-// 4. STİLLER
+// 5. STİLLER
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f8fafc',
+  },
+  search: {
+    height: 44,
+    marginHorizontal: 16,
+    marginTop: 12,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    borderRadius: 10,
+    backgroundColor: '#fff',
+    fontSize: 16,
   },
   loader: {
     marginTop: 40,
