@@ -10,6 +10,7 @@ export default function ListeEkrani() {
   const [loading, setLoading] = useState(true);   // yükleniyor mu?
   const [error, setError] = useState(null);       // hata mesajı
   const [search, setSearch] = useState('');       // arama kutusundaki metin
+  const [artan, setArtan] = useState(true);       // EK KURAL 2: true = A→Z, false = Z→A
 
   // 2. VERİYİ ÇEK
   const loadAlbums = async () => {
@@ -41,7 +42,15 @@ export default function ListeEkrani() {
     item.collectionName.toLowerCase().includes(aranan)
   );
 
-  // 4. EKRAN
+  // 4. SIRALAMA (EK KURAL 2): albüm adına göre A→Z ya da Z→A
+  // [...filtered] ile kopya alıyoruz; sort asıl diziyi bozmasın
+  const sorted = [...filtered].sort((a, b) =>
+    artan
+      ? a.collectionName.localeCompare(b.collectionName)
+      : b.collectionName.localeCompare(a.collectionName)
+  );
+
+  // 5. EKRAN
   return (
     <View style={styles.container}>
       <TextInput
@@ -50,6 +59,11 @@ export default function ListeEkrani() {
         value={search}
         onChangeText={setSearch}
       />
+
+      {/* Düğmeye basınca sıra tersine döner; yazı o anki sırayı gösterir */}
+      <Pressable style={styles.sortButton} onPress={() => setArtan(!artan)}>
+        <Text style={styles.sortText}>Sıra: {artan ? 'A → Z' : 'Z → A'}</Text>
+      </Pressable>
 
       {loading && <ActivityIndicator size="large" color="#db2777" style={styles.loader} />}
 
@@ -64,7 +78,7 @@ export default function ListeEkrani() {
 
       {!loading && !error && (
         <FlatList
-          data={filtered}
+          data={sorted}
           keyExtractor={(item) => String(item.collectionId)} // anahtar: collectionId
           renderItem={({ item }) => (
             <View style={styles.row}>
@@ -81,7 +95,7 @@ export default function ListeEkrani() {
   );
 }
 
-// 5. STİLLER
+// 6. STİLLER
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -98,6 +112,19 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#fff',
     fontSize: 16,
+  },
+  sortButton: {
+    marginHorizontal: 16,
+    marginBottom: 8,
+    alignSelf: 'flex-start',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    backgroundColor: '#fce7f3',
+  },
+  sortText: {
+    color: '#9d174d',
+    fontWeight: '700',
   },
   loader: {
     marginTop: 40,
