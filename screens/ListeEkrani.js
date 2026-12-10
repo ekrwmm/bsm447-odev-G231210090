@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, TextIn
 // Varyant d) Pop · veri uygulama açılırken bu adresten çekilir
 const API_URL = 'https://itunes.apple.com/search?limit=25&term=pop&entity=album';
 
-export default function ListeEkrani() {
+export default function ListeEkrani({ navigation }) {
   // 1. DURUM (STATE)
   const [albums, setAlbums] = useState([]);       // API'den gelen albümler
   const [loading, setLoading] = useState(true);   // yükleniyor mu?
@@ -81,13 +81,14 @@ export default function ListeEkrani() {
           data={sorted}
           keyExtractor={(item) => String(item.collectionId)} // anahtar: collectionId
           renderItem={({ item }) => (
-            <View style={styles.row}>
+            // Satıra dokununca Detay açılır; albüm route.params ile gider
+            <Pressable style={styles.row} onPress={() => navigation.navigate('Detay', { album: item })}>
               <Image source={{ uri: item.artworkUrl100 }} style={styles.cover} />
               <View style={styles.rowText}>
                 <Text style={styles.name}>{item.collectionName}</Text>
                 <Text style={styles.detail}>{item.artistName}</Text>
               </View>
-            </View>
+            </Pressable>
           )}
         />
       )}
