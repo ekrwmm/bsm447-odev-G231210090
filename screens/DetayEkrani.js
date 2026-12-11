@@ -1,8 +1,37 @@
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { kayitlariGetir, kayitlariYaz } from '../depolama';
 
 export default function DetayEkrani({ route }) {
   // Listeden gönderilen albüm (navigasyon parametresi)
   const { album } = route.params;
+
+  // Bu albüm kaydedilmiş mi?
+  const [kayitli, setKayitli] = useState(false);
+
+  // Ekran açılınca kayıtlara bakıp düğmenin durumunu belirliyoruz
+  useEffect(() => {
+    const kontrolEt = async () => {
+      const liste = await kayitlariGetir();
+      setKayitli(liste.some((a) => a.collectionId === album.collectionId));
+    };
+    kontrolEt();
+  }, []);
+
+  // Kaydet / Kaydedilenlerden çıkar
+  const kaydetVeyaCikar = async () => {
+    const liste = await kayitlariGetir();
+    let yeniListe;
+    if (kayitli) {
+      // Çıkar: bu albüm dışındakileri tut
+      yeniListe = liste.filter((a) => a.collectionId !== album.collectionId);
+    } else {
+      // Kaydet: listeye ekle
+      yeniListe = [...liste, album];
+    }
+    await kayitlariYaz(yeniListe);
+    setKayitli(!kayitli);
+  };
 
   // KONUYA ÖZEL BEKLENTİLER
   // Büyük kapak: adresteki 100x100bb kısmını 600x600bb yapıyoruz
@@ -24,6 +53,16 @@ export default function DetayEkrani({ route }) {
         <Text style={styles.info}>Şarkı sayısı: {album.trackCount}</Text>
         <Text style={styles.info}>Fiyat: {fiyat}</Text>
       </View>
+
+      {/* Kayıtlıysa kırmızı "çıkar", değilse pembe "kaydet" */}
+      <Pressable
+        style={[styles.button, kayitli && styles.buttonRemove]}
+        onPress={kaydetVeyaCikar}
+      >
+        <Text style={styles.buttonText}>
+          {kayitli ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+        </Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -63,5 +102,20 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#0f172a',
     paddingVertical: 4,
+  },
+  button: {
+    alignSelf: 'stretch',
+    marginTop: 16,
+    padding: 14,
+    borderRadius: 10,
+    backgroundColor: '#db2777',
+  },
+  buttonRemove: {
+    backgroundColor: '#b91c1c',
+  },
+  buttonText: {
+    color: '#fff',
+    fontWeight: '700',
+    textAlign: 'center',
   },
 });
