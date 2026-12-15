@@ -5,8 +5,8 @@ React Native + Expo ile yazılmış, iTunes'taki pop albümlerini listeleyen ve 
 | | |
 |---|---|
 | **Öğrenci no** | G231210090 |
-| **Ad Soyad** | _(adını yaz)_ |
-| **Konu** | K26 · Albüm Rafı (iTunes Search) |
+| **Ad Soyad** | Ekrem Emre Büyükcoşkun |
+| **Konu** | K26 · Albüm Rafı  |
 | **Varyant** | d · Pop |
 | **API** | `https://itunes.apple.com/search?limit=25&term=pop&entity=album` |
 | **Ek kural** | 2 · A→Z / Z→A sıralama: düğme sırayı değiştirir, düğmenin yazısı o anki sırayı gösterir |
@@ -27,9 +27,8 @@ Düzen: Liste ve Kaydedilenler alt sekmelerde (Bottom Tab Navigator), Detay bunl
 
 ## Bağlantılar
 
-- **APK:** _(eas build sonrası verilen bağlantıyı yapıştır)_
-- **Ekran kaydı (en fazla 1 dk):** _(YouTube / Drive bağlantısı)_
-
+- **APK:** https://expo.dev/accounts/ekrememrebuyukcoskun/projects/bsm447-odev-g231210090/builds/0fc1d2c7-27a9-4beb-82f4-5d144656ef4a
+- **Ekran kaydı:** https://drive.google.com/file/d/1epIMIJ8GR_oIVxuiK_TEojmNkLCoY3s-/view?usp=drive_link
 ## Çalıştırma
 
 ```bash
